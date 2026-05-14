@@ -1,30 +1,12 @@
-import { defineComponent } from 'vue'
+<script setup lang="ts">
+defineProps<{
+  status: 'ok' | 'error' | 'unknown'
+}>()
+</script>
 
-export default defineComponent({
-  name: 'StatusBadge',
-  props: {
-    status: { type: String, default: 'unknown' },
-  },
-  computed: {
-    color(): string {
-      switch (this.status) {
-        case 'ok': return '#22c55e'
-        case 'error': return '#ef4444'
-        default: return '#a3a3a3'
-      }
-    },
-    label(): string {
-      switch (this.status) {
-        case 'ok': return 'Connected'
-        case 'error': return 'Disconnected'
-        default: return 'Checking...'
-      }
-    },
-  },
-  template: `
-    <span class="status-badge" :style="{ '--dot-color': color }">
-      <span class="dot"></span>
-      {{ label }}
-    </span>
-  `,
-})
+<template>
+  <span class="status-badge" :style="{ '--dot-color': status === 'ok' ? '#22c55e' : status === 'error' ? '#ef4444' : '#a3a3a3' }">
+    <span class="dot"></span>
+    {{ status === 'ok' ? 'Connected' : status === 'error' ? 'Disconnected' : 'Checking...' }}
+  </span>
+</template>

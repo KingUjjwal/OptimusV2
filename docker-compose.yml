@@ -1,0 +1,45 @@
+services:
+  optimus-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: optimus-server
+    ports:
+      - "3000:3000"
+    environment:
+      OPTIMUS_HOST: "0.0.0.0"
+      OPTIMUS_PORT: "3000"
+      OPTIMUS_MAX_FILE_SIZE: "52428800"
+    restart: unless-stopped
+
+  optimus-frontend-dev:
+    build:
+      context: ./frontend
+      dockerfile: ../Dockerfile.frontend
+      target: dev
+    container_name: optimus-frontend-dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+    environment:
+      OPTIMUS_BACKEND: "http://optimus-server:3000"
+    depends_on:
+      - optimus-server
+    profiles:
+      - dev
+
+  optimus-frontend-prod:
+    build:
+      context: ./frontend
+      dockerfile: ../Dockerfile.frontend
+      target: prod
+    container_name: optimus-frontend-prod
+    ports:
+      - "8080:80"
+    environment:
+      OPTIMUS_BACKEND: "http://optimus-server:3000"
+    depends_on:
+      - optimus-server
+    profiles:
+      - prod

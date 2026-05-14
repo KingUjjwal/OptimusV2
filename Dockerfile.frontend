@@ -1,0 +1,18 @@
+FROM oven/bun:1-alpine AS dev
+
+WORKDIR /app
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --ignore-scripts || bun install
+COPY . .
+EXPOSE 5173
+CMD ["bun", "run", "dev"]
+
+FROM dev AS builder
+RUN bun run build
+
+FROM oven/bun:1-alpine AS prod
+WORKDIR /app
+COPY --from=builder /app/dist /app/dist
+COPY serve.ts .
+EXPOSE 80
+CMD ["bun", "run", "serve.ts"]
